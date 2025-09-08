@@ -1,0 +1,136 @@
+{
+    "name": "Voice Cloning (FastAPI, No Text Input)",
+    "nodes": [
+      {
+        "id": "manual-trigger",
+        "name": "Manual Trigger",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [200, 300],
+        "parameters": {}
+      },
+      {
+        "id": "read-voice",
+        "name": "Read Voice File",
+        "type": "n8n-nodes-base.readBinaryFile",
+        "typeVersion": 1,
+        "position": [480, 100],
+        "parameters": {
+          "filePath": "/home/ununtu1-5090/Documents/Abdullah/Gen-Ai/whis.wav"
+        }
+      },
+      {
+        "id": "upload-voice",
+        "name": "Upload Voice",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.1,
+        "position": [760, 100],
+        "parameters": {
+          "url": "http://localhost:8000/upload-voice",
+          "method": "POST",
+          "sendBody": true,
+          "sendBinaryData": true,
+          "binaryPropertyName": "data"
+        }
+      },
+      {
+        "id": "read-pdf",
+        "name": "Read PDF File",
+        "type": "n8n-nodes-base.readBinaryFile",
+        "typeVersion": 1,
+        "position": [480, 300],
+        "parameters": {
+          "filePath": "/home/ununtu1-5090/Documents/Abdullah/Gen-Ai/life_3_0.pdf"
+        }
+      },
+      {
+        "id": "clone-voice",
+        "name": "Clone Voice from PDF",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.1,
+        "position": [760, 300],
+        "parameters": {
+          "url": "http://localhost:8000/clone-voice",
+          "method": "POST",
+          "sendBody": true,
+          "sendBinaryData": true,
+          "binaryPropertyName": "data",
+          "bodyParameters": {
+            "parameters": [
+              { "name": "voice_id", "value": "={{ $json[\"voice_id\"] }}" },
+              { "name": "max_words", "value": "1000" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "text-to-speech",
+        "name": "Text to Speech",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.1,
+        "position": [760, 500],
+        "parameters": {
+          "url": "http://localhost:8000/text-to-speech",
+          "method": "POST",
+          "sendBody": true,
+          "jsonBody": true,
+          "bodyParameters": {
+            "parameters": [
+              { "name": "text", "value": "Auto-generated text from backend" },
+              { "name": "voice_id", "value": "={{ $json[\"voice_id\"] }}" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "list-voices",
+        "name": "List Voices",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.1,
+        "position": [1040, 200],
+        "parameters": {
+          "url": "http://localhost:8000/voices",
+          "method": "GET"
+        }
+      },
+      {
+        "id": "delete-voice",
+        "name": "Delete Voice",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.1,
+        "position": [1040, 400],
+        "parameters": {
+          "url": "http://localhost:8000/voices/{{$json[\"voice_id\"]}}",
+          "method": "DELETE"
+        }
+      }
+    ],
+    "connections": {
+      "Manual Trigger": {
+        "main": [[{ "node": "Read Voice File", "type": "main", "index": 0 }]]
+      },
+      "Read Voice File": {
+        "main": [[{ "node": "Upload Voice", "type": "main", "index": 0 }]]
+      },
+      "Upload Voice": {
+        "main": [
+          [
+            { "node": "Read PDF File", "type": "main", "index": 0 },
+            { "node": "Text to Speech", "type": "main", "index": 0 },
+            { "node": "List Voices", "type": "main", "index": 0 }
+          ]
+        ]
+      },
+      "Read PDF File": {
+        "main": [[{ "node": "Clone Voice from PDF", "type": "main", "index": 0 }]]
+      },
+      "List Voices": {
+        "main": [[{ "node": "Delete Voice", "type": "main", "index": 0 }]]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    }
+  }
+  

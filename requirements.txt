@@ -1,0 +1,11 @@
+pdfplumber
+pytesseract 
+pdf2image  
+TTS==0.22.0
+pydub==0.25.1
+tqdm
+streamlit
+torch==2.5.1
+soundfile
+Pillow==11.3.0
+
